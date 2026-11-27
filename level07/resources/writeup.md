@@ -27,7 +27,7 @@ level07@snowcrash:~$ __builtins__
 {}
 ```
 
-We're inside `eval()`/`exec()` with `__builtins__` stripped to `{}` — not a real shell.
+We're inside `eval()`/`exec()` with `__builtins__` stripped to `{}` - not a real shell.
 
 ```bash
 level07@snowcrash:~$ ls -la /opt/snowcrash/level07/
@@ -42,7 +42,7 @@ level07@snowcrash:~$ ls -la /opt/snowcrash/level07/
 
 ## Vulnerability
 
-`__builtins__ = {}` only blocks **bare-name** resolution in the eval scope. It does nothing to **attribute access**. The whitelisted helpers (e.g. `cat`) are normal Python function objects defined in `jail.py`, and every function carries a live reference to its defining module's namespace via `__globals__` — unstripped, unrestricted.
+`__builtins__ = {}` only blocks **bare-name** resolution in the eval scope. It does nothing to **attribute access**. The whitelisted helpers (e.g. `cat`) are normal Python function objects defined in `jail.py`, and every function carries a live reference to its defining module's namespace via `__globals__` - unstripped, unrestricted.
 
 ```bash
 level07@snowcrash:~$ cat
@@ -52,7 +52,7 @@ level07@snowcrash:~$ cat('foo')
 Validator: cat: /home/level07/foo: No such file or directory
 ```
 
-`cat` is pure Python, not a binary — so it drags its whole module scope with it.
+`cat` is pure Python, not a binary - so it drags its whole module scope with it.
 
 ```bash
 level07@snowcrash:~$ cat.__globals__.keys()
@@ -98,8 +98,8 @@ fiumuikeil8rung8ahcuiperb
 
 ## Remediation
 
-- Don't rely on `__builtins__ = {}` for sandboxing — it only blocks bare-name lookup, not attribute traversal.
+- Don't rely on `__builtins__ = {}` for sandboxing - it only blocks bare-name lookup, not attribute traversal.
 - Never define helper functions inside the privileged module and expose them to untrusted `eval`; their `__globals__` leaks the whole module namespace.
 - `object.__subclasses__()` reaches every loaded class regardless of scope restrictions.
 - Enforce real OS-level isolation instead: seccomp, user namespaces, or a container sandbox (e.g. `bubblewrap`).
-- Don't combine setuid binaries with interpreted languages — drop privileges or isolate the worker process entirely.
+- Don't combine setuid binaries with interpreted languages - drop privileges or isolate the worker process entirely.
