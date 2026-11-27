@@ -1,6 +1,6 @@
-# Snowcrash — Level 09
+# Snowcrash - Level 09
 
-**Objective:** escalate from `level09` to `flag09`.
+**Objective:** read the flag `flag09`.
 **Class:** hardcoded secret in a setuid binary, recoverable via `strings`.
 
 ---
@@ -31,7 +31,7 @@ file da5id
 # setuid ELF 64-bit LSB pie executable, not stripped
 ```
 
-**Not stripped** means the symbol table is intact — helpful for disassembly, but for a challenge like this we don't even need it.
+**Not stripped** means the symbol table is intact - helpful for disassembly, but for a challenge like this we don't even need it.
 
 ---
 
@@ -52,7 +52,7 @@ The program takes a token argument and validates it against some policy. Short t
 
 ---
 
-## 3. Vulnerability — hardcoded secret in `.rodata`
+## 3. Vulnerability - hardcoded secret in `.rodata`
 
 `strings` reveals every printable run in the binary's data. Any program that validates a *secret* hardcoded in the binary will show it here:
 
@@ -79,7 +79,7 @@ Token does not meet policy requirements.
 Iheartpwnage                     ← the secret
 ```
 
-`Iheartpwnage` appears **between** the user-facing error strings and the compiler metadata — exactly where a hardcoded string constant lands in `.rodata`.
+`Iheartpwnage` appears **between** the user-facing error strings and the compiler metadata - exactly where a hardcoded string constant lands in `.rodata`.
 
 Two additional confirmations:
 
@@ -113,16 +113,16 @@ The flag is `/home/flag09/.flag`, read by the setuid binary running as `flag09`.
 
 - The token check compares against a **compile-time constant** stored in the binary's read-only data.
 - `strings` (or `objdump -s -j .rodata`, or `grep -a`, or a disassembler) recovers that constant.
-- Any user who can execute the binary can also read it, so the "secret" is not secret — it's a string constant that ships with the program.
+- Any user who can execute the binary can also read it, so the "secret" is not secret - it's a string constant that ships with the program.
 - The setuid bit elevates the execution context to `flag09`, so the successful branch reads the flag and prints it to us.
 
-This is a **secret-in-binary** vulnerability, not a memory corruption. No exploit code, no crash, no reverse-engineering of control flow required — `strings` is enough.
+This is a **secret-in-binary** vulnerability, not a memory corruption. No exploit code, no crash, no reverse-engineering of control flow required - `strings` is enough.
 
 ---
 
 ## 6. Root cause
 
-The authentication secret is embedded in the client-side binary. Anything the client can read, the attacker can read. There is no cryptographic protection — the token is compared as a plaintext string.
+The authentication secret is embedded in the client-side binary. Anything the client can read, the attacker can read. There is no cryptographic protection - the token is compared as a plaintext string.
 
 ---
 
@@ -131,14 +131,14 @@ The authentication secret is embedded in the client-side binary. Anything the cl
 - **Never embed secrets in executables distributed to untrusted users.** A binary is not a place to keep a password.
 - If a binary must check a secret, do it against a **hash** stored server-side, and rate-limit / lock out after failures. Even then, an offline attacker can brute-force a low-entropy string like `Iheartpwnage`.
 - Prefer **public-key** challenge-response: the binary holds only a public key; the secret is a private key that never leaves the server.
-- Strip symbols and hide constants where possible (defense in depth), but do not rely on this — `strings` defeats it trivially.
+- Strip symbols and hide constants where possible (defense in depth), but do not rely on this - `strings` defeats it trivially.
 - Do not read the flag from a path the binary can open *because it's setuid*. If the flag needs to be protected, protect it with filesystem permissions and don't pass it through an attacker-controllable program.
 
 ---
 
 ## 8. Lessons
 
-- **`strings` is step one on any unknown binary.** For challenges that check a password, a token, or a key — 90% of the time the answer is in `.rodata`.
+- **`strings` is step one on any unknown binary.** For challenges that check a password, a token, or a key - 90% of the time the answer is in `.rodata`.
 - **"Not stripped" is a hint, not the point.** Even a stripped binary exposes its string constants; the symbol table is just easier to navigate.
-- **Prior knowledge is a shortcut, not a substitute.** Recognizing `Iheartpwnage` from another CTF is fine, but the writeup must show the *reproducible* path — `strings` — so the exploit is auditable and general.
+- **Prior knowledge is a shortcut, not a substitute.** Recognizing `Iheartpwnage` from another CTF is fine, but the writeup must show the *reproducible* path - `strings` - so the exploit is auditable and general.
 - **Setuid binaries that check a secret against a hardcoded string are always trivially broken.** The privilege boundary (setuid to `flag09`) doesn't protect the secret, because the secret is in the program itself, not behind any access control.

@@ -1,7 +1,6 @@
-# Level 10 — `???`
+# Level 10 - `???`
 
-## Goal
-Retrieve the flag for `flag10` and use it to authenticate as `level11`.
+**Objective:** read the flag `flag10`.
 
 ## Enumeration
 
@@ -15,7 +14,7 @@ level10@snowcrash:~$ find / -user flag10 2>/dev/null
 
 ## Exploitation
 
-> 🔒 **In progress** — solve the level and fill in this section.
+> 🔒 **In progress** - solve the level and fill in this section.
 
 ```bash
 # Commands used
@@ -24,7 +23,7 @@ level10@snowcrash:~$ find / -user flag10 2>/dev/null
 ## Flag
 
 ```
-# TODO — update flag file once solved
+# TODO - update flag file once solved
 ```
 
 ## Privilege escalation

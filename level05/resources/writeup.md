@@ -1,6 +1,6 @@
-# Snowcrash — Level 05
+# Snowcrash - Level 05
 
-**Objective:** escalate from `level05` to `flag05` and read the flag.
+**Objective:** read the flag `flag05`.
 
 ---
 
@@ -42,7 +42,7 @@ The timer runs `metaverse.wasm` as **`flag05`**, and that file is **group-writab
 
 → Any member of `metaverse` can replace the wasm, and the next timer tick runs it as `flag05`.
 
-The shipped wasm is also broken (off-by-one in the path lengths), so it never successfully reads the flag even when the timer fires — but that doesn't matter, we're replacing it.
+The shipped wasm is also broken (off-by-one in the path lengths), so it never successfully reads the flag even when the timer fires - but that doesn't matter, we're replacing it.
 
 ---
 
@@ -101,7 +101,7 @@ wasmtime --dir=/ /tmp/flag05.wasm; echo "exit=$?"
 ls -la /tmp/flag05_result
 ```
 
-As `level05` you can't read `/home/flag05`, so `in = -1`, the loop exits, and the output is empty — expected. The compile itself is the thing being tested.
+As `level05` you can't read `/home/flag05`, so `in = -1`, the loop exits, and the output is empty - expected. The compile itself is the thing being tested.
 
 ### 5. Install over the timer's target
 
@@ -110,7 +110,7 @@ mv /tmp/flag05.wasm /opt/snowcrash/level05/metaverse.wasm
 ls -la /opt/snowcrash/level05/metaverse.wasm
 ```
 
-`mv` in the same directory is an atomic `rename(2)` — the timer never sees a partial file.
+`mv` in the same directory is an atomic `rename(2)` - the timer never sees a partial file.
 
 ### 6. Wait for the next tick
 
@@ -183,7 +183,7 @@ int main(void)
 
 ## Remediation
 
-- `chown root:root /opt/snowcrash/level05/metaverse.wasm && chmod 755` — remove group write
+- `chown root:root /opt/snowcrash/level05/metaverse.wasm && chmod 755` - remove group write
 - Execute the wasm from a root-owned, non-group-writable directory
 - Harden the unit:
   ```ini

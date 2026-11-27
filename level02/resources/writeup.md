@@ -1,6 +1,9 @@
-# Level 02 — kourier
+# Level 02 - kourier
+# Level 02 - kourier
 
-Same opening as before — `find / -user flag02` and look at what comes back:
+**Objective:** read the flag `flag02`.
+
+Same opening as before - `find / -user flag02` and look at what comes back:
 
 ```
 /proc/560/...
@@ -14,17 +17,17 @@ Two things worth noting: the cgroup path names the service (`kourier.service`), 
 ```
 $ systemctl status kourier.service
 
-● kourier.service - Snow Crash level02 — Kourier delivery daemon
+● kourier.service - Snow Crash level02 - Kourier delivery daemon
      Active: active (running)
    Main PID: 560 (kourier)
       CGroup: └─560 /opt/snowcrash/level02/kourier
 ```
 
-No password in `ExecStart` this time — the level01 trick doesn't repeat. The binary runs with no arguments.
+No password in `ExecStart` this time - the level01 trick doesn't repeat. The binary runs with no arguments.
 
 ## Two ways to find the flag
 
-### Path 1 — read the temp file directly
+### Path 1 - read the temp file directly
 
 ```
 $ cat /tmp/kourier_delivery.tmp
@@ -33,7 +36,7 @@ qi0mauch9ahksha8b6dfe3p0kq
 
 The daemon writes its token to that file at startup and leaves it there. Since the file is world-readable, that's it. Done.
 
-### Path 2 — strings on the binary
+### Path 2 - strings on the binary
 
 If the temp file had been unreadable, `strings` on the binary gives it away just as easily:
 
@@ -60,6 +63,6 @@ uid=1004(level03) gid=1006(level03) groups=1006(level03),988(burbclave),1001(lev
 
 **Flag** `qi0mauch9ahksha8b6dfe3p0kq`
 
-The most direct path was just `cat /tmp/kourier_delivery.tmp` — the daemon handed the secret over in a world-readable file. The `strings` approach would have worked without the running service at all. Either way the binary should never store a credential in plaintext, whether in `.rodata` or in a tmp file with open permissions.
+The most direct path was just `cat /tmp/kourier_delivery.tmp` - the daemon handed the secret over in a world-readable file. The `strings` approach would have worked without the running service at all. Either way the binary should never store a credential in plaintext, whether in `.rodata` or in a tmp file with open permissions.
 
-One thing to flag for level03: the new shell is in group `burbclave` (a Snow Crash novel reference — franchise suburb). That group membership is likely going to matter.
+One thing to flag for level03: the new shell is in group `burbclave` (a Snow Crash novel reference - franchise suburb). That group membership is likely going to matter.
