@@ -90,7 +90,7 @@ fiumuikeil8rung8ahcuiperb
 
 ## Flag
 
-```
+```text
 fiumuikeil8rung8ahcuiperb
 ```
 
@@ -102,4 +102,4 @@ fiumuikeil8rung8ahcuiperb
 - Never define helper functions inside the privileged module and expose them to untrusted `eval`; their `__globals__` leaks the whole module namespace.
 - `object.__subclasses__()` reaches every loaded class regardless of scope restrictions.
 - Enforce real OS-level isolation instead: seccomp, user namespaces, or a container sandbox (e.g. `bubblewrap`).
-- Don't combine setuid binaries with interpreted languages - drop privileges or isolate the worker process entirely.
+- Don't combine setuid binaries with interpreted languages - drop privileges or isolate the worker process entirely
